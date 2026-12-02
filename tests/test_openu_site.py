@@ -92,7 +92,7 @@ class FakeOpenU(http.server.BaseHTTPRequestHandler):
             return self._send(200, f'<rss><channel><item><jwplayer:source file="{self.base}/vod/lesson.mp4" /></item>'
                               '</channel></rss>')
         if url.path == "/vod/lesson.mp4":  # the stream server refuses ffmpeg's and Python's own user agents (2026-12-02)
-            if not (self.headers.get("User-Agent") or "").startswith("Mozilla/"):
+            if "Chrome/" not in (self.headers.get("User-Agent") or ""):
                 return self._send(403)
             return self._send(200, Path(self.video).read_bytes(), head=head)
         if not self._cookie("MoodleSession"):
