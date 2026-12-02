@@ -607,6 +607,10 @@ def frames(course, rel, times):
     return images
 
 
+# Video servers refuse ffmpeg's own user agent: OpenU's answers 403 to it (checked 2026-12-02).
+BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+
+
 def fetch_streams(listing_path, folder, audio_only=False):
     """Download every recording in a university plugin's listing that has a stream URL
     (e.g. HLS) and no file yet. Stream tokens expire, so this runs right after the listing."""
@@ -626,7 +630,10 @@ def fetch_streams(listing_path, folder, audio_only=False):
         name = stem + (".m4a" if audio_only else ".mp4")
         target = folder / name
         part = folder / (name + ".part" + target.suffix)
-        cmd = ["ffmpeg", "-y", "-v", "error", "-i", item["stream_url"]]
+        cmd = ["ffmpeg", "-y", "-v", "error"]
+        if item["stream_url"].startswith(("http://", "https://")):  # ffmpeg refuses the option for a file
+            cmd += ["-user_agent", BROWSER]
+        cmd += ["-i", item["stream_url"]]
         cmd += ["-vn", "-c:a", "aac"] if audio_only else ["-c", "copy"]
         cmd += [str(part)]
         result = subprocess.run(cmd, capture_output=True)

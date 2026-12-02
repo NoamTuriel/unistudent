@@ -192,7 +192,8 @@ def _text(fragment):
 
 
 def _absolute(href):
-    return urllib.parse.urljoin(SITE + "/", html.unescape(href))
+    """The link as a browser sends it: the site leaves spaces (and Hebrew) in some links raw, which urllib refuses."""
+    return urllib.parse.quote(urllib.parse.urljoin(SITE + "/", html.unescape(href)), safe=":/?#[]@!$&'()*+,;=%~")
 
 
 def courses(opener):
