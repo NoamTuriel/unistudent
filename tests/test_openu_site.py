@@ -75,7 +75,7 @@ class FakeOpenU(http.server.BaseHTTPRequestHandler):
                 "title": f"Lesson {n}", "recorddate": "10/09/2026",
                 "media": {"duration": 1 + int(n), "cipher": urllib.parse.quote(f"abc{n}+/=", safe="")},
                 "attachments": "" if n == "2" else f'<span class="ovc_attachment_sp"><a href="{self.base}/pluginfile.php/9/'
-                                                   'mod_ouilvideocollection/attachment/4001/class%20ex.pdf">class ex</a></span>'}))
+                                                   'mod_ouilvideocollection/attachment/4001/class ex.pdf">class ex</a></span>'}))
         self._send(404)
 
     def do_HEAD(self):
@@ -89,7 +89,12 @@ class FakeOpenU(http.server.BaseHTTPRequestHandler):
         if url.path == "/login":
             return self._send(200, "<form id=login_sso></form>", [("Set-Cookie", "cookies_enabled=1; Path=/")])
         if url.path.startswith("/Redirector/"):  # the CDN: no cookies needed
-            return self._send(200, f'<rss><channel><item><jwplayer:source file="{self.video}" /></item></channel></rss>')
+            return self._send(200, f'<rss><channel><item><jwplayer:source file="{self.base}/vod/lesson.mp4" /></item>'
+                              '</channel></rss>')
+        if url.path == "/vod/lesson.mp4":  # the stream server refuses ffmpeg's and Python's own user agents (2026-12-02)
+            if "Chrome/" not in (self.headers.get("User-Agent") or ""):
+                return self._send(403)
+            return self._send(200, Path(self.video).read_bytes(), head=head)
         if not self._cookie("MoodleSession"):
             return self._redirect("/login")
         if url.path == "/my/":

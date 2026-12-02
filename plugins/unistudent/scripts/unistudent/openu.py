@@ -13,6 +13,7 @@ import json
 import os
 import re
 import secrets
+import string
 import sys
 import urllib.parse
 import urllib.request
@@ -192,7 +193,9 @@ def _text(fragment):
 
 
 def _absolute(href):
-    return urllib.parse.urljoin(SITE + "/", html.unescape(href))
+    """The site leaves spaces (and Hebrew) raw in some links, which urllib refuses: only those are encoded, so a link
+    that worked before keeps the same url (its identity in the Manifest)."""
+    return urllib.parse.quote(urllib.parse.urljoin(SITE + "/", html.unescape(href)), safe=string.punctuation)
 
 
 def courses(opener):
